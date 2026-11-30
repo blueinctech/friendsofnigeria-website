@@ -38,7 +38,7 @@ deployed automatically from `main` on GitHub. Settings that work:
 Environment variables: `DATABASE_URL` (Neon), `S3_BUCKET`, `S3_REGION`,
 `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (Neon Object Storage),
 `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY`, `SES_REGION`, `FORM_FROM_EMAIL`,
-`CMS_ADAPTER=node`, `CMS_ALLOWED_HOSTS=friendsofnigeria.net,www.friendsofnigeria.net`
+`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `CMS_ADAPTER=node`, `CMS_ALLOWED_HOSTS=friendsofnigeria.net,www.friendsofnigeria.net`
 (read at build time, so redeploy after changing it) and `HOST=0.0.0.0`.
 
 DNS is on Cloudflare: apex A record to the web app's server IP (hPanel → Files →
@@ -98,6 +98,7 @@ redeploy. Never commit them. `.env.example` lists them for local development.
 | `FORM_FROM_EMAIL` | With email | Sender on a domain verified in SES (or Resend), e.g. `website@friendsofnigeria.net`. |
 | `CMS_ADAPTER`, `CMS_ALLOWED_HOSTS` | On a Node host | `CMS_ADAPTER=node` builds a standalone Node server (`node dist/server/entry.mjs`, reads `HOST`/`PORT`); `CMS_ALLOWED_HOSTS` lists the site's domains, comma-separated. |
 | `FORM_TO_EMAIL` | No | Who receives enquiry emails. The "Notification email" in **Settings** takes priority. |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | No (recommended) | Cloudflare Turnstile spam check on the contact, membership, FONEN and newsletter forms and on the admin sign-in and password-reset pages. Every submission's token is verified with Cloudflare before it is saved. The widget (Cloudflare dashboard → Turnstile) must list each hostname the site is served on; on Vercel previews use Cloudflare's test keys (see `.env.example`). Without both keys the check is off. |
 | `BREVO_API_KEY`, `BREVO_LIST_ID` | No | Also adds newsletter sign-ups to a Brevo list. |
 | `ADMIN_SESSION_IDLE_MINUTES` | No | Sign out after this much inactivity. Default 120. |
 | `ADMIN_SESSION_MAX_HOURS` | No | Maximum session length. Default 12. |

@@ -15,6 +15,7 @@ import { cleanText } from '../../lib/server/sanitize';
 import { getSettings } from '../../lib/server/settings';
 import { clientIp } from '../../lib/server/http';
 import { sha256 } from '../../lib/server/security';
+import { TURNSTILE_FIELD, verifyTurnstile } from '../../lib/server/turnstile';
 
 const FORMS: Record<string, { title: string; type: string }> = {
   contact: { title: 'Contact form', type: 'contact' },
@@ -43,7 +44,7 @@ const LABELS: Record<string, string> = {
   contactEmail: 'Contact email',
   consent: 'Consent given',
 };
-const SKIP = new Set(['form-name', 'company-website-url']);
+const SKIP = new Set(['form-name', 'company-website-url', TURNSTILE_FIELD]);
 const isEmail = (s: unknown) => typeof s === 'string' && s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
 function reply(request: Request, status: number, payload: { ok: boolean; error?: string }) {
@@ -71,6 +72,10 @@ export const POST: APIRoute = async (ctx) => {
   if (data['company-website-url']) return reply(request, 200, { ok: true });
   const form = FORMS[formName];
   if (!form) return reply(request, 400, { ok: false, error: 'Unknown form.' });
+
+  // Cloudflare Turnstile: refuse submissions without a valid human-check token.
+  const human = await verifyTurnstile(data[TURNSTILE_FIELD], clientIp(ctx));
+  if (!human.ok) return reply(request, 403, { ok: false, error: human.error });
 
   const email = cleanText(data.email || data.contactEmail).toLowerCase();
   if (!isEmail(email)) return reply(request, 400, { ok: false, error: 'Please enter a valid email address.' });

@@ -1,5 +1,6 @@
 ---
 import Icon from '../Icon.astro';
+import Turnstile from './Turnstile.astro';
 interface Props {
   tone?: 'dark' | 'light';
   id?: string;
@@ -31,6 +32,7 @@ const { tone = 'dark', id = 'newsletter' } = Astro.props;
     <span>Send me news and event invitations. I can unsubscribe at any time.</span>
   </label>
   <p class="field-error" id={`${id}-consent-error`} aria-live="polite"></p>
+  <Turnstile theme={tone === 'dark' ? 'dark' : 'light'} />
   <div class="form-status" data-form-status role="status" aria-live="polite" tabindex="-1"></div>
 </form>
 

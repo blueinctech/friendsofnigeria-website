@@ -18,10 +18,11 @@ const ADMIN_CSP = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' https:",
   "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline'",
+  // challenges.cloudflare.com: Turnstile on the sign-in and password pages.
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
   "connect-src 'self'",
   "font-src 'self' data:",
-  "frame-src 'self'",
+  "frame-src 'self' https://challenges.cloudflare.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

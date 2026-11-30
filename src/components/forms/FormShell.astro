@@ -1,6 +1,6 @@
 ---
 /**
- * Wraps a site form: hidden form-name, honeypot, status region.
+ * Wraps a site form: hidden form-name, honeypot, Turnstile spam check, status region.
  * Submissions go to src/pages/api/submit.ts, which saves them for the dashboard.
  * Submissions are handled by src/scripts/forms.ts.
  */
@@ -11,6 +11,7 @@ interface Props {
   label?: string;
 }
 const { name, success, class: className, label } = Astro.props;
+import Turnstile from './Turnstile.astro';
 ---
 
 <form
@@ -27,5 +28,6 @@ const { name, success, class: className, label } = Astro.props;
     <label>Leave this field empty <input name="company-website-url" tabindex="-1" autocomplete="off" /></label>
   </p>
   <slot />
+  <Turnstile />
   <div class="form-status" data-form-status role="status" aria-live="polite" tabindex="-1"></div>
 </form>
