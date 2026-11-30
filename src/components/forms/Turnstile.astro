@@ -1,0 +1,48 @@
+---
+/**
+ * Cloudflare Turnstile widget. Place it inside a <form>: it adds the hidden
+ * `cf-turnstile-response` field that the server checks (src/lib/server/turnstile.ts).
+ * Renders nothing when TURNSTILE_SITE_KEY is not set.
+ *
+ * "interaction-only" keeps it invisible for most visitors; it only appears
+ * when Cloudflare wants the visitor to tick a box.
+ */
+import { turnstileSiteKey } from '../../lib/server/turnstile';
+
+interface Props {
+  theme?: 'light' | 'dark' | 'auto';
+}
+const { theme = 'light' } = Astro.props;
+const siteKey = turnstileSiteKey();
+---
+
+{
+  siteKey && (
+    <>
+      <div class="turnstile cf-turnstile" data-sitekey={siteKey} data-theme={theme} data-size="flexible" data-appearance="interaction-only" />
+    </>
+  )
+}
+
+<script>
+  // Load Cloudflare's script once, however many forms the page has. It renders
+  // every .cf-turnstile element on the page.
+  if (document.querySelector('.cf-turnstile') && !document.querySelector('script[data-turnstile]')) {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    s.async = true;
+    s.defer = true;
+    s.dataset.turnstile = '';
+    document.head.append(s);
+  }
+</script>
+
+<style>
+  .turnstile:empty {
+    display: none;
+  }
+  .turnstile {
+    min-width: 0;
+    max-width: 100%;
+  }
+</style>

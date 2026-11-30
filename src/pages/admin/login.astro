@@ -4,6 +4,8 @@ import { countAdmins, login } from '../../lib/server/auth';
 import { clientIp, SESSION_COOKIE, sessionCookieOptions } from '../../lib/server/http';
 import SetupForm from '../../components/admin/SetupForm.astro';
 import { runSetup, setupEnabled } from '../../lib/server/setup';
+import Turnstile from '../../components/forms/Turnstile.astro';
+import { TURNSTILE_FIELD, verifyTurnstile } from '../../lib/server/turnstile';
 
 const safeNext = (v: unknown) => {
   const s = String(v ?? '');
@@ -27,14 +29,20 @@ if (Astro.request.method === 'POST') {
     Astro.response.status = 400;
   } else {
     email = String(form.get('email') ?? '').slice(0, 254);
-    const result = await login(email, form.get('password'), clientIp(Astro), Astro.request.headers.get('user-agent'));
-    if (result.ok) {
-      Astro.cookies.set(SESSION_COOKIE, result.token, sessionCookieOptions(Astro.url));
-      return Astro.redirect(safeNext(form.get('next')), 303);
+    const human = await verifyTurnstile(form.get(TURNSTILE_FIELD), clientIp(Astro));
+    if (!human.ok) {
+      error = human.error;
+      Astro.response.status = 403;
+    } else {
+      const result = await login(email, form.get('password'), clientIp(Astro), Astro.request.headers.get('user-agent'));
+      if (result.ok) {
+        Astro.cookies.set(SESSION_COOKIE, result.token, sessionCookieOptions(Astro.url));
+        return Astro.redirect(safeNext(form.get('next')), 303);
+      }
+      error = result.error;
+      Astro.response.status = result.status;
+      if (result.retryAfter) Astro.response.headers.set('Retry-After', String(result.retryAfter));
     }
-    error = result.error;
-    Astro.response.status = result.status;
-    if (result.retryAfter) Astro.response.headers.set('Retry-After', String(result.retryAfter));
   }
 }
 
@@ -76,6 +84,7 @@ const notice =
         <button type="button" class="btn btn--link btn--sm" data-reveal-pw aria-pressed="false" style="padding:0 8px">Show</button>
       </div>
     </div>
+    <Turnstile />
     <button type="submit" class="btn btn--block">Sign in</button>
   </form>
   <div class="auth-links">
