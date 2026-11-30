@@ -110,7 +110,7 @@ function init(form: HTMLFormElement) {
         button.removeAttribute('aria-busy');
         if (original) button.innerHTML = original;
       }
-      setStatus(form, 'error', 'Please complete the security check (“Verify you are human”) below, then send the form again.');
+      setStatus(form, 'error', 'Please tick the security check (“Verify you are human”) on this form, then send it again.');
       return;
     }
 

@@ -2,6 +2,7 @@
 import FormShell from './FormShell.astro';
 import Field from './Field.astro';
 import Icon from '../Icon.astro';
+import Turnstile from './Turnstile.astro';
 import { getProgramme } from '../../lib/server/public';
 const f = 'fonen-registration';
 const fonen = await getProgramme('membership', 'fonen', true);
@@ -54,6 +55,7 @@ const categories = fonen?.categories ?? [];
     <span>I confirm the details are correct and agree that Friends of Nigeria may store them to process this registration.</span>
   </label>
   <p class="field-error" id={`${f}-consent-error`} aria-live="polite"></p>
+  <Turnstile />
   <div>
     <button type="submit" class="btn">Submit registration <Icon name="arrow-right" size={16} class="arrow" /></button>
   </div>
