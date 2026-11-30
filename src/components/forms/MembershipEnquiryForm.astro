@@ -2,6 +2,7 @@
 import FormShell from './FormShell.astro';
 import Field from './Field.astro';
 import Icon from '../Icon.astro';
+import Turnstile from './Turnstile.astro';
 interface Props {
   preset?: 'FONEN' | 'FONPRO';
 }
@@ -48,6 +49,7 @@ const f = 'membership-enquiry';
     <span>I agree that Friends of Nigeria may store my details to process this membership enquiry.</span>
   </label>
   <p class="field-error" id={`${f}-consent-error`} aria-live="polite"></p>
+  <Turnstile />
   <div>
     <button type="submit" class="btn">Send enquiry <Icon name="arrow-right" size={16} class="arrow" /></button>
   </div>
